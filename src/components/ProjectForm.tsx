@@ -1,20 +1,23 @@
-import React, { useState } from 'react';
-import { Project, Service } from '../types';
-import { ServiceList } from './ServiceList';
-import { ServiceForm } from './ServiceForm';
-import { Modal } from './Modal';
+import { useState } from "react";
+import { Project, Service } from "@/types";
+import { ServiceList } from "./ServiceList";
+import { ServiceForm } from "./ServiceForm";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Plus } from "lucide-react";
 
 interface ProjectFormProps {
     project?: Project;
-    onSubmit: (project: Omit<Project, 'id'> | Project) => void;
+    onSubmit: (project: Omit<Project, "id"> | Project) => void;
     onCancel: () => void;
 }
 
-export const ProjectForm: React.FC<ProjectFormProps> = ({ project, onSubmit, onCancel }) => {
-    const [name, setName] = useState(project?.name || '');
+export const ProjectForm = ({ project, onSubmit, onCancel }: ProjectFormProps) => {
+    const [name, setName] = useState(project?.name || "");
     const [services, setServices] = useState<Service[]>(project?.services || []);
-    const [showServiceModal, setShowServiceModal] = useState(false);
-    const [editingService, setEditingService] = useState<Service | null>(null);
+    const [isAdding, setIsAdding] = useState(false);
+    const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -29,21 +32,15 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ project, onSubmit, onC
 
     const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-    const handleAddService = (serviceData: Omit<Service, 'id'>) => {
+    const handleAddService = (serviceData: Omit<Service, "id">) => {
         const newService: Service = { ...serviceData, id: generateId() };
         setServices([...services, newService]);
-        setShowServiceModal(false);
-    };
-
-    const handleEditService = (service: Service) => {
-        setEditingService(service);
-        setShowServiceModal(true);
+        setIsAdding(false);
     };
 
     const handleUpdateService = (updatedService: Service) => {
         setServices(services.map((s) => (s.id === updatedService.id ? updatedService : s)));
-        setEditingService(null);
-        setShowServiceModal(false);
+        setEditingServiceId(null);
     };
 
     const handleDeleteService = (serviceId: string) => {
@@ -51,74 +48,75 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ project, onSubmit, onC
     };
 
     return (
-        <form onSubmit={handleSubmit}>
-            <div className="mb-6">
-                <label className="label">Project Name</label>
-                <input
-                    type="text"
-                    className="input"
-                    placeholder="e.g., My Awesome Project"
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden space-y-6">
+            <div className="space-y-3 shrink-0">
+                <Label htmlFor="project-name" className="text-sm font-semibold opacity-70">
+                    Project Name
+                </Label>
+                <Input
+                    id="project-name"
+                    placeholder="Enter project name..."
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="h-11 bg-muted/30 border-muted-foreground/20 focus-visible:ring-primary"
                     autoFocus
                 />
             </div>
 
-            <div className="mb-6">
-                <div className="flex items-center justify-between mb-4">
-                    <label className="label" style={{ marginBottom: 0 }}>
-                        Services ({services.length})
-                    </label>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setEditingService(null);
-                            setShowServiceModal(true);
-                        }}
-                        className="btn btn-cyan btn-sm"
-                    >
-                        + Add Service
-                    </button>
+            <div className="flex-1 flex flex-col min-h-0 space-y-4">
+                <div className="flex items-center justify-between shrink-0">
+                    <div className="space-y-0.5">
+                        <Label className="text-sm font-semibold opacity-70">
+                            Services ({services.length})
+                        </Label>
+                    </div>
+                    {!isAdding && (
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="bg-primary/10 text-primary hover:bg-primary/20 border-0"
+                            onClick={() => setIsAdding(true)}
+                        >
+                            <Plus className="w-4 h-4 mr-1.5" />
+                            Add Service
+                        </Button>
+                    )}
                 </div>
-                <ServiceList
-                    services={services}
-                    onEdit={handleEditService}
-                    onDelete={handleDeleteService}
-                />
+
+                <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-4 custom-scrollbar">
+                    {/* Inline Adding Form */}
+                    {isAdding && (
+                        <div className="sticky top-0 z-20 pb-4 mb-2 bg-background/95 backdrop-blur-sm border-b border-muted/50 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 ring-1 ring-primary/10">
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-primary mb-4">New Service</h4>
+                                <ServiceForm
+                                    onSubmit={handleAddService}
+                                    onCancel={() => setIsAdding(false)}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    <ServiceList
+                        services={services}
+                        editingId={editingServiceId}
+                        onEdit={(service) => setEditingServiceId(service.id)}
+                        onDelete={handleDeleteService}
+                        onUpdate={handleUpdateService}
+                        onCancelEdit={() => setEditingServiceId(null)}
+                    />
+                </div>
             </div>
 
-            <div className="flex gap-3">
-                <button type="submit" className="btn btn-primary w-full" disabled={!name.trim()}>
-                    {project ? 'Update Project' : 'Create Project'}
-                </button>
-                <button type="button" onClick={onCancel} className="btn btn-secondary">
+            <div className="flex gap-3 pt-4 border-t border-muted/50 shrink-0">
+                <Button type="submit" className="flex-1 h-11 text-base font-bold" disabled={!name.trim()}>
+                    {project ? "Update Project" : "Create Project"}
+                </Button>
+                <Button type="button" variant="outline" className="h-11 px-8 font-semibold" onClick={onCancel}>
                     Cancel
-                </button>
+                </Button>
             </div>
-
-            <Modal
-                isOpen={showServiceModal}
-                onClose={() => {
-                    setShowServiceModal(false);
-                    setEditingService(null);
-                }}
-                title={editingService ? 'Edit Service' : 'Add Service'}
-            >
-                <ServiceForm
-                    service={editingService || undefined}
-                    onSubmit={(service) => {
-                        if ('id' in service) {
-                            handleUpdateService(service as Service);
-                        } else {
-                            handleAddService(service);
-                        }
-                    }}
-                    onCancel={() => {
-                        setShowServiceModal(false);
-                        setEditingService(null);
-                    }}
-                />
-            </Modal>
         </form>
     );
 };
