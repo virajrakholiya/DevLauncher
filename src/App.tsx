@@ -168,7 +168,7 @@ function App() {
           }
         }}
       >
-        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-6">
+        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-6 ">
           <DialogHeader>
             <DialogTitle>
               {editingProject ? "Edit Project" : "New Project"}

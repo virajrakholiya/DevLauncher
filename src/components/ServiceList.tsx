@@ -1,6 +1,5 @@
 import { Service } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ServiceForm } from "./ServiceForm";
 import { Pencil, X, Terminal, FolderOpen, ChevronRight } from "lucide-react";
 

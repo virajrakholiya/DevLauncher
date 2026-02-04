@@ -48,7 +48,7 @@ export const ProjectForm = ({ project, onSubmit, onCancel }: ProjectFormProps) =
     };
 
     return (
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden space-y-6">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden space-y-6 px-2">
             <div className="space-y-3 shrink-0">
                 <Label htmlFor="project-name" className="text-sm font-semibold opacity-70">
                     Project Name
